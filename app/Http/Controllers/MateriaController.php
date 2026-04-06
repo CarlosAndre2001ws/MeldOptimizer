@@ -3,62 +3,39 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Services\MateriaService;
 
 class MateriaController extends Controller
 {
+    protected MateriaService $materiaService;
+
+    public function __construct(MateriaService $materiaService)
+    {
+        $this->materiaService = $materiaService;
+    }
+
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index($server = 'North-America')
     {
-        //
+        $materiaList = $this->materiaService->getMateriaDetails();
+
+        return view('materia.index', [
+            'materiaList' => $materiaList,
+            'server' => $server,
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+    public function prices(Request $request) {
+        // Allow user to pass a server query param, default to North-America
+        $server = $request->query('server', 'North-America');
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+        $materiaList = $this->materiaService->getHeavensEyeData($server);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return view('materia.materia', [
+            'materiaList' => $materiaList,
+            'server' => $server,
+        ]);
     }
 }
