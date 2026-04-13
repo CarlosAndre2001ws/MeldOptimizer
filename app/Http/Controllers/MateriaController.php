@@ -2,40 +2,40 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Services\MateriaService;
 
 class MateriaController extends Controller
 {
-    protected MateriaService $materiaService;
+    public function __construct(protected MateriaService $materiaService) {}
 
-    public function __construct(MateriaService $materiaService)
+    /**
+     * Lista os 7 tipos base de matéria.
+     */
+    public function index()
     {
-        $this->materiaService = $materiaService;
+        $base = $this->materiaService->getBaseMateriaList();
+
+        // Converte para array de valores para o template
+        $materiaList = array_values($base);
+
+        return view('materia.index', compact('materiaList'));
     }
 
     /**
-     * Display a listing of the resource.
+     * Exibe todos os grades de um tipo com preços de mercado.
+     * Rota: GET /materia/{server}/{id}
+     * {id} = ID do Grade I do tipo (ex: 5664 para Heaven's Eye)
      */
-    public function index($server = 'North-America')
+    public function prices(string $server, string $id)
     {
-        $materiaList = $this->materiaService->getMateriaDetails();
+        $typeKey = $this->materiaService->resolveTypeKey((int) $id);
 
-        return view('materia.index', [
-            'materiaList' => $materiaList,
-            'server' => $server,
-        ]);
-    }
+        if (!$typeKey) {
+            abort(404, 'Materia type not found for ID: ' . $id);
+        }
 
-    public function prices(Request $request) {
-        // Allow user to pass a server query param, default to North-America
-        $server = $request->query('server', 'North-America');
+        $materiaList = $this->materiaService->getMateriaTypeData($typeKey, $server);
 
-        $materiaList = $this->materiaService->getHeavensEyeData($server);
-
-        return view('materia.materia', [
-            'materiaList' => $materiaList,
-            'server' => $server,
-        ]);
+        return view('materia.materia', compact('materiaList', 'server', 'typeKey', 'id'));
     }
 }

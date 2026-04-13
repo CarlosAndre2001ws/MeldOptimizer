@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php artisan:*)",
+      "WebFetch(domain:ffxiv.consolegameswiki.com)",
+      "WebFetch(domain:na.finalfantasyxiv.com)"
+    ]
+  }
+}
